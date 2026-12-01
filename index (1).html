@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Coração Branco — Estúdio de Narração</title>
+<meta name="description" content="Estúdio para criar roteiros e narrações em áudio do devocional cristão Coração Branco." />
+<meta property="og:title" content="Coração Branco — Estúdio de Narração" />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+:root{--bg:#f3f6fa;--paper:#ffffff;--ink:#14202e;--mute:#5b6b7c;--line:#d5deea;--acc:#2c5b8f;--acc-ink:#fff;--soft:#e3edf8;--err:#a3342b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1621;--paper:#16212f;--ink:#e8eef6;--mute:#96a6b8;--line:#2a3a4d;--acc:#7fb0e6;--acc-ink:#0e1621;--soft:#1d2d41;--err:#ff8a7e}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif}
+header{padding:40px 24px 8px;max-width:1120px;margin:0 auto}
+h1{font:600 clamp(2rem,5vw,3.2rem)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mute);max-width:60ch}
+main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;max-width:1120px;margin:0 auto;padding:24px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel+.panel{margin-top:16px}
+h2{font:600 1.15rem Fraunces,Georgia,serif;margin:0 0 12px}
+label{display:block;font-size:.85rem;font-weight:600;margin:12px 0 4px}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{resize:vertical}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);padding:9px 14px;border-radius:8px;font-weight:600}
+button:hover{background:var(--soft)}
+button.main{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+button.main:hover{filter:brightness(1.08)}
+button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.hint{font-size:.82rem;color:var(--mute);margin:6px 0 0}
+#status{min-height:1.4em;font-size:.9rem;color:var(--mute);margin-top:10px}
+#status.err{color:var(--err)}
+#script{min-height:380px;font:400 1.1rem/1.75 Fraunces,Georgia,serif;background:var(--paper)}
+.meta{display:flex;justify-content:space-between;gap:12px;font-size:.85rem;color:var(--mute);margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600}
+ul.saved{list-style:none;margin:8px 0 0;padding:0}
+ul.saved li{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+ul.saved li span{flex:1;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.saved button{padding:4px 10px;font-size:.8rem}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Coração Branco</h1>
+  <p>Estúdio de narração: escreva o roteiro de cada parte do vídeo e ouça a narração antes de gravar.</p>
+</header>
+
+<main>
+  <section>
+    <div class="panel">
+      <h2>Roteiro</h2>
+      <label for="parte">Parte da série</label>
+      <select id="parte"></select>
+
+      <div class="row">
+        <div><label for="dur">Duração (segundos)</label><input id="dur" type="number" min="20" max="300" value="82" /></div>
+        <div><label for="tom">Tom</label>
+          <select id="tom"><option>Confessional e sereno</option><option>Firme e direto</option><option>Emocionado, voz baixa</option><option>Esperançoso</option></select>
+        </div>
+      </div>
+
+      <label for="ideias">Ideias, cenas ou trechos que devem entrar</label>
+      <textarea id="ideias" rows="5" placeholder="Ex.: o primo, a fita VHS, o medo de ser descoberto…"></textarea>
+
+      <div class="actions">
+        <button class="main" id="gerar">Gerar roteiro</button>
+        <button id="copiarPrompt" title="Para colar no Claude ou outra IA">Copiar prompt</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+
+    <div class="panel">
+      <details>
+        <summary>Conexão com a IA</summary>
+        <label for="key">Chave da API Anthropic</label>
+        <input id="key" type="password" autocomplete="off" placeholder="sk-ant-…" />
+        <label for="model">Modelo</label>
+        <input id="model" value="claude-sonnet-4-6" />
+        <p class="hint">A chave fica só no seu navegador (localStorage) e nunca vai para o GitHub. Sem chave, use “Copiar prompt” e cole em qualquer IA.</p>
+        <div class="actions"><button id="salvarKey">Salvar chave</button><button id="limparKey">Apagar chave</button></div>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h2>Roteiros salvos</h2>
+      <ul class="saved" id="saved"></ul>
+      <p class="hint" id="semSalvos">Nenhum roteiro salvo ainda.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel">
+      <h2>Texto da narração</h2>
+      <textarea id="script" placeholder="O roteiro aparece aqui. Você pode escrever ou editar à mão."></textarea>
+      <div class="meta"><span id="count">0 palavras</span><span id="est">≈ 0:00</span></div>
+      <div class="actions">
+        <button id="copiar">Copiar texto</button>
+        <button id="salvar">Salvar roteiro</button>
+        <button id="baixar">Baixar .txt</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Narração em áudio</h2>
+      <label for="voz">Voz</label>
+      <select id="voz"></select>
+      <div class="row">
+        <div><label for="vel">Velocidade <output id="velv">0.95</output></label><input id="vel" type="range" min="0.6" max="1.4" step="0.05" value="0.95" /></div>
+        <div><label for="tom2">Tom da voz <output id="tomv">0.9</output></label><input id="tom2" type="range" min="0.5" max="1.5" step="0.05" value="0.9" /></div>
+      </div>
+      <div class="actions">
+        <button class="main" id="play">Ouvir</button>
+        <button id="pause">Pausar</button>
+        <button id="stop">Parar</button>
+      </div>
+      <p class="hint">A voz vem do seu navegador/dispositivo. Para um arquivo de áudio, grave a tela com o som ou use o texto em um gerador de voz de sua preferência.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const PARTES = {
+  1:["Problema","Apresentar o problema e como a pornografia entrou na vida do narrador. Termina anunciando que este canal é o seu diário."],
+  2:["Vida dupla","A vida dupla: a aparência de uma coisa e a realidade escondida, no namoro, no trabalho e na igreja."],
+  3:["Ciência","Os efeitos da pornografia no cérebro e na vida (dopamina, tolerância, isolamento), com dados científicos citados com cuidado, sem inventar números."],
+  4:["Verdade","O momento de reconhecer o problema e entender que a verdade liberta (João 8:32)."],
+  5:["Palavra","O encontro com a Palavra de Deus no processo. Somente testemunho."],
+  6:["Vida com Deus","Como é viver com Deus no dia a dia da luta. Somente testemunho."],
+  7:["Restauração","Restauração da mente e do coração. Única parte com conclusão e orientação direta ao espectador."]
+};
+const sel = $("parte");
+Object.entries(PARTES).forEach(([k,v])=>sel.add(new Option(`Parte ${k} — ${v[0]}`,k)));
+
+function sistema(){
+  return `Você é roteirista e editor do canal cristão de YouTube "Coração Branco", voltado a homens, que usa a Bíblia como fonte de restauração da mente.
+Escreva em português do Brasil, em primeira pessoa, na voz de um narrador de 40 anos que conta o próprio processo (quedas, medos, conquistas, progresso) e o que o vício em pornografia pode fazer na vida de um homem.
+Regras:
+- Apresente a pornografia e a masturbação como pecado e escolha egoísta de buscar o próprio prazer; o narrador assume a responsabilidade, sem imagem de vítima. Leve quem ouve a se posicionar diante de Deus.
+- Tom de testemunho que cria conexão real, jornalístico e envolvente, com frases curtas e ritmo de fala.
+- Nada gráfico ou sexualmente explícito. Nenhuma cena com menores.
+- Use dados científicos só quando forem reais e genéricos; não invente números nem fontes.
+- Nas partes 5 e 6 não fale diretamente ao espectador (nada de "Se você…") e não dê conselho: apenas testemunho. A conclusão e a orientação ao espectador ficam somente na parte 7.
+- Cada parte tem foco próprio e não repete o que já foi dito nas outras. A série tem 7 partes: 1 Problema, 2 Vida dupla, 3 Ciência, 4 Verdade, 5 Palavra, 6 Vida com Deus, 7 Restauração.
+- Entregue SOMENTE o texto da narração: sem títulos, sem marcação de tempo, sem indicações de cena, sem comentários.`;
+}
+function pedido(){
+  const k = sel.value, dur = Math.max(20, +$("dur").value || 82);
+  const palavras = Math.round(dur * 2.4);
+  return `Escreva a narração da Parte ${k} — ${PARTES[k][0]}.
+Foco: ${PARTES[k][1]}
+Duração: cerca de ${dur} segundos (aproximadamente ${palavras} palavras).
+Tom: ${$("tom").value}.
+${$("ideias").value.trim() ? "Ideias e trechos que devem entrar:\n" + $("ideias").value.trim() : ""}`;
+}
+
+function status(msg, err){ const s=$("status"); s.textContent=msg||""; s.className = err ? "err" : ""; }
+
+$("gerar").onclick = async () => {
+  const key = ($("key").value || localStorage.getItem("cb_key") || "").trim();
+  if(!key){ status("Informe sua chave em “Conexão com a IA” ou use “Copiar prompt”.", true); return; }
+  const btn = $("gerar"); btn.disabled = true; status("Gerando roteiro…");
+  try{
+    const r = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "content-type":"application/json",
+        "x-api-key":key,
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true"
+      },
+      body:JSON.stringify({model:$("model").value.trim()||"claude-sonnet-4-6",max_tokens:1500,system:sistema(),messages:[{role:"user",content:pedido()}]})
+    });
+    const data = await r.json().catch(()=>({}));
+    if(!r.ok) throw new Error((data.error && data.error.message) || ("Erro " + r.status));
+    const texto = (data.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n").trim();
+    if(!texto) throw new Error("A IA não devolveu texto. Tente de novo.");
+    $("script").value = texto; atualiza(); status("Roteiro gerado. Edite à vontade.");
+  }catch(e){
+    status("Não foi possível gerar: " + e.message, true);
+  }finally{ btn.disabled = false; }
+};
+
+$("copiarPrompt").onclick = async () => {
+  try{ await navigator.clipboard.writeText(sistema() + "\n\n" + pedido()); status("Prompt copiado. Cole na sua IA e traga o texto de volta aqui."); }
+  catch{ status("Não foi possível copiar automaticamente.", true); }
+};
+
+$("salvarKey").onclick = () => { const v=$("key").value.trim(); if(v){ localStorage.setItem("cb_key",v); localStorage.setItem("cb_model",$("model").value.trim()); status("Chave salva neste navegador."); } };
+$("limparKey").onclick = () => { localStorage.removeItem("cb_key"); $("key").value=""; status("Chave apagada."); };
+$("key").value = localStorage.getItem("cb_key") || "";
+$("model").value = localStorage.getItem("cb_model") || "claude-sonnet-4-6";
+
+/* Contagem e tempo estimado */
+function atualiza(){
+  const t = $("script").value.trim(), n = t ? t.split(/\s+/).length : 0;
+  const seg = Math.round(n / (2.4 * (+$("vel").value / 0.95 || 1)));
+  $("count").textContent = n + " palavras";
+  $("est").textContent = "≈ " + Math.floor(seg/60) + ":" + String(seg%60).padStart(2,"0");
+}
+$("script").addEventListener("input", atualiza);
+
+/* Copiar, baixar, salvar */
+$("copiar").onclick = async () => { try{ await navigator.clipboard.writeText($("script").value); status("Texto copiado."); }catch{ status("Não foi possível copiar.", true); } };
+$("baixar").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([$("script").value],{type:"text/plain;charset=utf-8"}));
+  a.download = "coracao-branco-parte-" + sel.value + ".txt"; a.click(); URL.revokeObjectURL(a.href);
+};
+let salvos = [];
+try{ salvos = JSON.parse(localStorage.getItem("cb_scripts")||"[]"); }catch{}
+function lista(){
+  const ul = $("saved"); ul.innerHTML = "";
+  $("semSalvos").hidden = salvos.length > 0;
+  salvos.forEach((s,i)=>{
+    const li = document.createElement("li");
+    li.innerHTML = "<span></span><button>Abrir</button><button>Excluir</button>";
+    li.firstChild.textContent = s.titulo;
+    li.children[1].onclick = () => { sel.value = s.parte; $("script").value = s.texto; atualiza(); };
+    li.children[2].onclick = () => { salvos.splice(i,1); grava(); };
+    ul.appendChild(li);
+  });
+}
+function grava(){ try{ localStorage.setItem("cb_scripts", JSON.stringify(salvos)); }catch{} lista(); }
+$("salvar").onclick = () => {
+  const texto = $("script").value.trim(); if(!texto){ status("Não há texto para salvar.", true); return; }
+  salvos.unshift({parte:sel.value, titulo:`Parte ${sel.value} — ${PARTES[sel.value][0]} (${new Date().toLocaleDateString("pt-BR")})`, texto});
+  grava(); status("Roteiro salvo neste navegador.");
+};
+lista();
+
+/* Narração (Web Speech API) */
+const synth = window.speechSynthesis;
+function vozes(){
+  if(!synth) return;
+  const todas = synth.getVoices();
+  const pt = todas.filter(v => /^pt/i.test(v.lang));
+  const usar = pt.length ? pt : todas;
+  const atual = $("voz").value;
+  $("voz").innerHTML = "";
+  usar.forEach(v => $("voz").add(new Option(`${v.name} (${v.lang})`, v.name)));
+  if(atual) $("voz").value = atual;
+}
+if(synth){ vozes(); synth.onvoiceschanged = vozes; } else { $("play").disabled = true; $("voz").innerHTML = "<option>Seu navegador não tem narração por voz</option>"; }
+$("vel").oninput = () => { $("velv").textContent = $("vel").value; atualiza(); };
+$("tom2").oninput = () => { $("tomv").textContent = $("tom2").value; };
+
+$("play").onclick = () => {
+  const texto = $("script").value.trim();
+  if(!texto){ status("Escreva ou gere o roteiro antes de ouvir.", true); return; }
+  synth.cancel();
+  const voz = synth.getVoices().find(v => v.name === $("voz").value);
+  const trechos = texto.match(/[^.!?…\n]+[.!?…]*/g) || [texto];
+  trechos.forEach(t => {
+    if(!t.trim()) return;
+    const u = new SpeechSynthesisUtterance(t.trim());
+    u.lang = voz ? voz.lang : "pt-BR"; if(voz) u.voice = voz;
+    u.rate = +$("vel").value; u.pitch = +$("tom2").value;
+    synth.speak(u);
+  });
+  status("");
+};
+$("pause").onclick = () => { if(synth.paused){ synth.resume(); $("pause").textContent = "Pausar"; } else { synth.pause(); $("pause").textContent = "Continuar"; } };
+$("stop").onclick = () => { synth.cancel(); $("pause").textContent = "Pausar"; };
+window.addEventListener("beforeunload", () => synth && synth.cancel());
+atualiza();
+</script>
+</body>
+</html>
